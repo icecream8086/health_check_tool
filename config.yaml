@@ -1,0 +1,25 @@
+# health_check_tool 配置
+# 端口 / 管道 / 脚本 全部通过 YAML 自定义
+
+listen: "0.0.0.0:8080"
+
+# 条件组合: all=全部满足为true | any=任一满足为true
+condition: all
+
+pipes:
+  - path: "/var/run/CONTAINER_INIT"
+    expect: "1"
+    healthy_values: ["1", "-1"]   # "1"=正常, "-1"=未初始化, 都算healthy; "0"=初始中→unhealthy
+    match_mode: exact
+    read_mode: polling
+    retry_interval_ms: 500
+    timeout_secs: 30
+    on_timeout: unhealthy
+    on_not_found: wait
+
+scripts:
+  - path: "./curl/check_vsftp.sh"
+    args: []
+    interval_secs: 10
+    timeout_secs: 5
+    on_error: unhealthy        # unhealthy | exit | warn
